@@ -1,0 +1,66 @@
+Dear Students,
+
+Please note the following important information regarding the Generative AI Project Presentations in Weeks 15 and 16:
+
+Attendance is mandatory for all students during both Week 15 and Week 16, regardless of your assigned presentation week.
+
+Each group will have a total of 15 minutes, including both the presentation and Q&A session.
+
+Please organize your presentation carefully to allow sufficient time for questions and discussion.
+
+Please make sure to attend both weeks and be prepared according to the presentation schedule.
+
+Best regards,
+
+Dear All,
+
+The final group project presentations and project
+demonstrations will take place during Weeks 15 and 16. Each group is
+assigned to one week below. The assignment was randomized.
+
+Week 15: 8 groups
+
+Week 16: 9 groups
+
+What each group should prepare
+Please plan a concise presentation followed by a
+demonstration of your project. The exact speaking time and order within each
+week will be confirmed in class.
+
+1.   
+Problem and users: Explain
+the problem, who experiences it, and why it matters.
+
+2.   
+Solution and workflow: Show
+the system architecture, agent roles, tools, data flow, and where a human
+reviews or approves actions.
+
+3.   
+Project demo: Demonstrate
+the working features. Clearly distinguish what is implemented from what is
+still planned.
+
+4.   
+Evaluation: Present test
+cases, evaluation criteria, and any results or observations available.
+
+5.   
+Limitations and next steps:
+Explain current limitations, risks, and what you would build next.
+
+6.   
+Team contributions: Be
+ready to describe the contributions of each member. All members should
+participate and be prepared for questions.
+
+Demo readiness
+Test the demo and required
+services before your assigned week.
+Prepare a short screen recording
+or screenshots in case a live service or network connection fails.
+Do not display API keys,
+passwords, or other credentials. Use synthetic or anonymized data for sensitive
+examples.
+Arrive ready to connect and begin
+when your group is called.

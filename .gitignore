@@ -1,0 +1,35 @@
+# Secrets & Environment Variables
+.env
+*.env
+!.env.example
+
+# Temporary & Local Backups
+_local_backups/
+*.bak
+*.bak_*
+*.tmp
+
+# Large Media & Video Editing Previews
+Adobe Premiere Pro Audio Previews/
+*.prproj
+*.cfa
+*.pek
+*.mp4
+*.mov
+*.avi
+
+# Python & Backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Node & Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+.DS_Store
+Thumbs.db

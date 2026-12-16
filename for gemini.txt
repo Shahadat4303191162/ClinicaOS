@@ -1,0 +1,251 @@
+rxcui	name	
+0	32937	Escitalopram
+
+
+Escitalopram rows: 1 Existing rows with RxCUI 321988: 0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ভালো, আউটপুট অনুযায়ী Escitalopram-এর RxCUI সংশোধন করার জন্য 321988 আপাতত ব্যবহারযোগ্য, কারণ ডেটাবেসে এই RxCUI আগে থেকে নেই।
+- বর্তমান রেকর্ড: Escitalopram → 32937 — ভুল, কারণ RxNorm অনুযায়ী 32937 হলো Paroxetine।
+- সঠিক ম্যাপিং: Escitalopram → 321988।
+- 321988 দিয়ে অন্য কোনো drug row পাওয়া যায়নি।
+- আগের যাচাই অনুযায়ী 32937-এর সঙ্গে কোনো DDI রেকর্ডও পাওয়া যায়নি।
+এখনও সরাসরি আপডেট করার আগে ডেটাবেসের ব্যাকআপ নাও। নিচের কোডটি প্রথমে ব্যাকআপ তৈরি করবে, তারপর নির্দিষ্ট রেকর্ডটি যাচাই করে সংশোধন করবে। অন্য কোনো রেকর্ড পরিবর্তন করার কথা নয়।
+Jupyter Notebook-এ এই কোডটি চালাও
+import sqlite3import osfrom datetime import datetime# Database pathDB_PATH = r"D:\data science\clinicOs\clinical_safety.db"# 1. Create a timestamped backupbackup_path = DB_PATH.replace(    ".db",    f"_backup_before_rxcui_fix_{datetime.now():%Y%m%d_%H%M%S}.db")if not os.path.exists(DB_PATH):    raise FileNotFoundError(f"Database not found: {DB_PATH}")with sqlite3.connect(DB_PATH) as source:    with sqlite3.connect(backup_path) as backup:        source.backup(backup)print("Backup created:", backup_path)# 2. Validate and update within a transactionwith sqlite3.connect(DB_PATH) as conn:    conn.execute("PRAGMA foreign_keys = ON")    try:        conn.execute("BEGIN IMMEDIATE")        target = conn.execute("""            SELECT rxcui, name            FROM drugs            WHERE CAST(rxcui AS TEXT) = '32937'              AND LOWER(TRIM(name)) = 'escitalopram'        """).fetchall()
+
+
+
+সঠিক ফলাফল হওয়ার কথা:
+SUCCESS: Escitalopram RxCUI updated to 321988.
+Verified Escitalopram record: [(321988, 'Escitalopram')]
+
+
+যদি RuntimeError বা foreign-key সংক্রান্ত কোনো error আসে, সেটি না বুঝে অন্য কোনো পরিবর্তন কোরো না—error-টি আমাকে পাঠাও।
+এরপর কী করবে?
+1. সম্পূর্ণ RxNorm audit আবার চালাবে।
+2. নিশ্চিত করবে Escitalopram-এর নাম ও RxCUI দুটোই সঠিক।
+3. সব DDI রেকর্ডের drug mapping এবং clinical তথ্য আলাদাভাবে যাচাই করবে।
+4. সব যাচাই ঠিক থাকলে Batch 4 যোগ করবে।
+মনে রেখো: RxCUI ঠিক করা মানেই DDI তথ্য ক্লিনিক্যালি সঠিক প্রমাণিত হওয়া নয়। তাই Batch 4 যোগ করার আগে পুরো validation শেষ করাই ভালো।
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=== ITEMS NEEDING REVIEW === 
+	Database name	Database RxCUI	Official RxNorm name	TTY	API status	Exact name match
+
+
+No name mismatches or API failures detected. Note: Concept type and ingredient equivalence still need review.
+
+RxNorm audit e kono failures pawa jay ni
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+দারুণ! তাহলে তোমার ClinicaOS ডেটাবেসের RxNorm audit-এ এখন কোনো name mismatch বা API failure নেই। অর্থাৎ আগের Escitalopram mapping সমস্যাটি সংশোধনের পর এই যাচাইটি পাস করেছে।
+
+তবে রিপোর্টে যে কথাটি আছে, সেটিও গুরুত্বপূর্ণ:
+Concept type and ingredient equivalence still need review.
+
+এর অর্থ, শুধু নাম ও RxCUI মিলে গেলেই সব ধরনের validation শেষ হয়ে যায় না।
+এখন পর্যন্ত Validation Status
+Validation	ফলাফল
+RxNorm API response	Passed
+Drug name mismatch	None detected
+API failures	None detected
+Concept type (TTY)	আরও যাচাই বাকি
+Ingredient equivalence	আরও যাচাই বাকি
+DDI clinical correctness	আলাদাভাবে যাচাই করতে হবে
+এখন তোমার পরবর্তী কাজ
+Batch 4 যোগ করার আগে আরও দুটি audit চালানো ভালো।
+1. Concept type ও ingredient audit: প্রতিটি drug-এর RxNorm TTY এবং ingredient-level mapping সঠিক কি না যাচাই করবে।
+2. DDI audit: প্রতিটি interaction-এ সঠিক দুটি drug যুক্ত আছে কি না এবং severity, clinical effect ও management তথ্য নির্ভরযোগ্য উৎসের সঙ্গে মেলে কি না যাচাই করবে।
+এখনই নতুন drug যোগ না করে এই দুইটি audit শেষ করলে পরবর্তী batch-এ ভুল ছড়িয়ে পড়ার ঝুঁকি কমবে।
+
+পরবর্তী ধাপ: তোমার বর্তমান ডেটাবেসের drugs ও drug_interactions টেবিলের schema অনুযায়ী Concept Type + Ingredient Equivalence Audit-এর কোড তৈরি করা। এতে বর্তমান রেকর্ড পরিবর্তন না করে শুধু রিপোর্ট তৈরি হবে।
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Concept type ও ingredient audit: প্রতিটি drug-এর RxNorm TTY এবং ingredient-level mapping সঠিক কি না যাচাই করবে।
+ei tar jonno code daw
+
+
+
+
+
+
+
+
+
+
+
+
+Worked for 14s
+Validated RxNorm mappings
+
+
+Auditing database entries
+
+
+Searched 5 websites
+
+
+
+
+
+
+
+
+
+
+
+
+
+তোমার ClinicaOS ডেটাবেসের জন্য এমন একটি read-only Concept Type + Ingredient Equivalence Audit তৈরি করছি, যা প্রতিটি drug-এর RxCUI, RxNorm-এর official name এবং TTY যাচাই করবে। পাশাপাশি ডেটাবেসের drug name ও RxNorm-এর ingredient-level mapping-এর মধ্যে সম্ভাব্য অসামঞ্জস্য খুঁজবে।
+
+এই কোডটি ডেটাবেসে কোনো পরিবর্তন করবে না। এটি রিপোর্ট তৈরি করবে, যাতে তুমি Batch 4 যোগ করার আগে সমস্যাগুলো শনাক্ত করতে পারো।
+Jupyter Notebook-এর জন্য কোড
+# ============================================================# ClinicaOS: RxNorm Concept Type + Ingredient Equivalence Audit# READ-ONLY: Database-এ কোনো INSERT / UPDATE / DELETE হবে না# ============================================================import sqlite3import jsonimport timeimport urllib.requestimport urllib.errorimport pandas as pdfrom IPython.display import displayDB_PATH = r"D:\data science\clinicOs\clinical_safety.db"BASE_URL = "https://rxnav.nlm.nih.gov/REST"# ------------------------------------------------------------# 1. Load database records# ------------------------------------------------------------with sqlite3.connect(DB_PATH) as conn:    drugs = pd.read_sql_query(        "SELECT rxcui, name FROM drugs ORDER BY name",        conn    )if drugs.empty:    raise ValueError("The drugs table is empty.")drugs["rxcui"] = drugs["rxcui"].astype(str).str.strip()drugs["name"] = drugs["name"].fillna("").astype(str).str.strip()print(f"Total drug records: {len(drugs)}")# ------------------------------------------------------------# 2. RxNorm API helper# ------------------------------------------------------------def rxnorm_get(endpoint):    """Fetch JSON from RxNorm API. Returns None on failure."""    url = f"{BASE_URL}/{endpoint}"    request = urllib.request.Request(        url,        headers={"Accept": "application/json",                 "User-Agent": "ClinicaOS-RxNorm-Audit/1.0"}    )    try:        with urllib.request.urlopen(request, timeout=20) as response:            return json.loads(response.read().decode("utf-8"))    except Exception as exc:
+
+
+
+রিপোর্ট কীভাবে বুঝবে?
+ফলাফল	অর্থ
+PASS - IN concept and name match	নাম মিলে গেছে এবং RxNorm concept type IN
+REVIEW - concept type is ...	ডেটাবেসে ingredient-এর বদলে অন্য ধরনের concept থাকতে পারে
+MISMATCH	ডেটাবেসের নাম ও RxNorm-এর official name এক নয়
+API FAILED	API থেকে তথ্য পাওয়া যায়নি; এটি নিজে থেকে mapping ভুল প্রমাণ করে না
+RxNorm-এর properties endpoint থেকে নাম ও TTY পাওয়া যায়, আর related endpoint দিয়ে সংশ্লিষ্ট ingredient concepts খোঁজা যায়। 
+
+RxNorm API
++2
+
+
+
+
+গুরুত্বপূর্ণ: এই audit ধরে নিচ্ছে তোমার drugs টেবিলে প্রতিটি রেকর্ড একটি একক active ingredient হিসেবে সংরক্ষণ করার কথা। যদি তুমি ইচ্ছাকৃতভাবে combination drug বা branded product রাখো, তাহলে TTY != IN দেখালেই সেটিকে ভুল বলা যাবে না—সেটি ম্যানুয়ালি পর্যালোচনা করতে হবে। এই রিপোর্ট ingredient equivalence-এর সম্ভাব্য সমস্যা শনাক্ত করে; এটি একাই clinical correctness প্রমাণ করে না।
+
+কোড চালিয়ে ITEMS NEEDING REVIEW এবং AUDIT SUMMARY-এর আউটপুট পাঠাও। তারপর কোন রেকর্ড সংশোধন করা দরকার আর কোনটি ঠিক আছে, তা নির্দিষ্ট করে দেখা যাবে।
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+========== ITEMS NEEDING REVIEW ========== 
+	Database name	Database RxCUI	Official RxNorm name	TTY	Name match	Related ingredient concepts	Ingredient mapping status	API status
+13	Tramadol	10689	tramadol	IN	MATCH	None returned	REVIEW - ingredient API error: <urlopen error ...	FOUND
+14	Warfarin	11289			NOT CHECKED		REVIEW	FAILED: <urlopen error [Errno 11002] getaddrin...
+
+
+========== AUDIT SUMMARY ========== Total records: 15 API found: 14 Name matches: 14 TTY = IN: 14 Ingredient mapping PASS: 13 Records needing review: 2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+তোমার রিপোর্ট অনুযায়ী, ১৫টি drug-এর মধ্যে ১৩টি ingredient audit-এ PASS করেছে, আর ২টি রেকর্ডে review দরকার। তবে দুটির সমস্যা এক রকম নয়—এখনই কোনো RxCUI পরিবর্তন করার দরকার নেই।
+১. কোন রেকর্ডে কী সমস্যা?
+Tramadol — RxCUI 10689
+নাম ও TTY ঠিক
+- Official name: tramadol
+- TTY: IN
+- Name match: MATCH
+- সমস্যা: Related ingredient API call ব্যর্থ হয়েছে।
+করণীয়: Tramadol-এর mapping এখনই পরিবর্তন করবে না। শুধু ingredient API-টি আবার পরীক্ষা করবে।
+
+
+
+Warfarin — RxCUI 11289
+API retry দরকার
+- Official name ফাঁকা
+- TTY ফাঁকা
+- API status: FAILED
+- Error: getaddrinfo failed — এটি সাধারণত DNS বা network সমস্যার ইঙ্গিত দেয়।
+করণীয়: Warfarin-এর RxCUI ভুল ধরে নেবে না। আগে API পুনরায় যাচাই করবে।
+
+
+
+২. এই কোডটি চালাও — শুধু দুইটি রেকর্ড পুনরায় পরীক্ষা করবে
+এটি ডেটাবেসে কিছু পরিবর্তন করবে না। API-তে যোগাযোগ সফল হলে official name, TTY এবং related ingredient concepts দেখাবে।
+import jsonimport timeimport urllib.requestimport urllib.errorimport pandas as pdfrom IPython.display import displayBASE_URL = "https://rxnav.nlm.nih.gov/REST"items_to_retry = [    {"name": "Tramadol", "rxcui": "10689"},    {"name": "Warfarin", "rxcui": "11289"},]def fetch_json(url, timeout=20):    request = urllib.request.Request(        url,        headers={"Accept": "application/json",                 "User-Agent": "ClinicaOS-RxNorm-Audit/1.0"}    )    with urllib.request.urlopen(request, timeout=timeout) as response:        return json.loads(response.read().decode("utf-8"))retry_results = []for item in items_to_retry:    name = item["name"]    rxcui = item["rxcui"]    result = {        "Database name": name,        "Database RxCUI": rxcui,        "Official name": None,        "TTY": None,        "Related ingredients": None,
+
+
+
+৩. ফলাফল অনুযায়ী পরবর্তী পদক্ষেপ
+- দুটির API-ই সফল হলে: official name ও TTY যাচাই করে ingredient audit সম্পূর্ণ করব।
+- শুধু Tramadol-এর related call ব্যর্থ হলে: Tramadol-এর মূল mapping অপরিবর্তিত রাখব; ingredient lookup পরে আবার চালানো যাবে।
+- Warfarin-এর properties call আবার ব্যর্থ হলে: ইন্টারনেট/DNS সংযোগ পরীক্ষা করো। বারবার ব্যর্থ হলে আপাতত এটিকে unresolved রাখবে।
+একটি গুরুত্বপূর্ণ বিষয়: তোমার রিপোর্টে 13 PASS মানে কেবল এই কোডের নির্ধারিত checks পাস করেছে—এটি সব ১৫টি drug-এর clinical correctness বা DDI safety প্রমাণ করে না।
+
+এই retry কোডের আউটপুট পাঠাও। তারপর আমরা নিশ্চিত করব, এই দুই রেকর্ডের জন্য আর কোনো সংশোধন প্রয়োজন কি না।

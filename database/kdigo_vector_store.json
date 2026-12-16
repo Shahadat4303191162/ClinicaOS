@@ -1,0 +1,22 @@
+[
+  {
+    "id": "kdigo_rule_1",
+    "source": "KDIGO 2024 Practice Guideline",
+    "text": "KDIGO 2024 Guideline: In patients with eGFR < 60 mL/min (CKD Stage 3a or worse), Macrolides (e.g., Clarithromycin) combined with Atorvastatin drastically increases rhabdomyolysis and acute renal shutdown risk."
+  },
+  {
+    "id": "kdigo_rule_2",
+    "source": "KDIGO Diabetes & CKD Guideline",
+    "text": "KDIGO Diabetes & CKD Guideline: Discontinue Metformin immediately if patient eGFR drops below 30 mL/min due to life-threatening lactic acidosis risk."
+  },
+  {
+    "id": "kdigo_rule_3",
+    "source": "Cardiorenal Safety Protocol",
+    "text": "Cardiorenal Safety Protocol: Concurrent prescribing of ACE Inhibitors (Lisinopril) with Potassium-Sparing Diuretics (Spironolactone) requires strict potassium monitoring; lethal hyperkalemia and cardiac arrest risk in impaired renal clearance."
+  },
+  {
+    "id": "kdigo_rule_4",
+    "source": "Renal NSAID Avoidance",
+    "text": "Renal NSAID Avoidance: NSAIDs like Naproxen and Ketorolac cause severe hemodynamic AKI in CKD stages 3-5 via prostaglandin inhibition. Prefer Acetaminophen."
+  }
+]
