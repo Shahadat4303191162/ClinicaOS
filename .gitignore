@@ -33,3 +33,14 @@ dist/
 build/
 .DS_Store
 Thumbs.db
+
+# Cleaned Archive & Scratch Files
+notebooks/
+_legacy_archive/
+database/backup/
+Untitled.ipynb
+New Text Document.txt
+for gemini.txt
+presentation/email.txt
+presentation/*.ppsx
+presentation/Screenshot*.png
